@@ -1,55 +1,41 @@
 <!DOCTYPE html>
 <html lang="ro">
-  
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f2d14">
-  <!DOCTYPE html>
-<html lang="ro">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f2d14">
-<!-- PWA -->
-<link rel="manifest" href="/manifest.json">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AIgriculture">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512x512.png">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
-<link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96x96.png">
-<link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AIgriculture">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512x512.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/icons/icon-96x96.png">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
   <!-- END PWA -->
   <title>AIgriculture</title>
-  <title>AIgriculture</title>
   <link rel="stylesheet" href="style.css">
- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css"/>
- <style>
-  .app-shell { display: flex !important; flex-direction: row !important; width: 100% !important; }
-  .content-area { flex: 1 1 auto !important; min-width: 0 !important; min-height: calc(100vh - 64px) !important; overflow-y: auto !important; display: block !important; position: relative !important; }
-  .content { display: block !important; padding: 28px !important; width: 100% !important; box-sizing: border-box !important; }
-  .tab { display: none; }
-  .tab.active { display: block !important; width: 100% !important; min-height: 50px !important; }
-</style>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
   <script>
     if (!localStorage.getItem('hasVisited') && !window.location.href.includes('landing.html')) {
-  window.location.href = 'landing.html';
-}
-// Touch fix pentru Leaflet.Draw pe mobil
-if (L.Draw) {
-  L.Draw.Polyline.prototype._onTouch = function(e) {
-    this._onMouseMove(e);
-  };
-}
-</script>
+      window.location.href = 'landing.html';
+    }
+    // Touch fix pentru Leaflet.Draw pe mobil
+    if (window.L && L.Draw) {
+      L.Draw.Polyline.prototype._onTouch = function(e) {
+        this._onMouseMove(e);
+      };
+    }
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@2.1.0"></script>
   <script src="https://js.stripe.com/v3/"></script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -80,7 +66,7 @@ if (L.Draw) {
     <div class="auth-panel">
     <div class="auth-card">
       <div class="auth-logo">
-<img src="/icons/icon-192x192.png" alt="AIgriculture" style="height: 204px;width:auto;">
+<img src="/icons/icon-192x192.png" alt="AIgriculture" style="height:120px;width:auto;">
       </div>
       <div class="auth-sub">Platforma inteligentă pentru fermierii români</div>
       <div style="text-align:center;margin-bottom:16px">
@@ -130,8 +116,7 @@ if (L.Draw) {
           <button class="btn btn-primary" onclick="goToApp()"><i class="ti ti-arrow-right"></i> Intră în platformă</button>
         </div>
       </div>
-   </div>
-  </div>
+    </div><!-- /auth-card -->
     </div><!-- /auth-panel -->
   </div><!-- /auth-wrap -->
 </div>
@@ -141,10 +126,12 @@ if (L.Draw) {
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:14px">
       <button id="sidebar-toggle" onclick="toggleSidebar()" class="hamburger-btn"><i class="ti ti-menu-2"></i></button>
-<img src="/icons/icon-192x192.png" alt="AIgriculture" style="height:122px;width:auto;">    </div>
+<img src="/icons/icon-192x192.png" alt="AIgriculture" style="height:52px;width:auto;display:block;">    </div>
    <div class="user-info">
+  <span id="offline-sync-badge" class="offline-badge" style="display:none" onclick="sincronizeazaAcum()" title="Stare conexiune și sincronizare offline"></span>
   <span id="top-weather" class="top-weather-badge"></span>
   <span id="top-judet" style="color:rgba(255,255,255,0.5);font-size:12px;display:flex;align-items:center;gap:4px"></span>
+  <span id="top-user" class="user-badge"></span>
   <button onclick="toggleDarkMode()" id="dark-btn" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:16px" title="Dark mode"><i class="ti ti-moon" id="dark-icon"></i></button>
   <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> <span>Ieși</span></button>
 </div>
@@ -240,13 +227,35 @@ if (L.Draw) {
 <div class="tab" id="tab-calendar">
   <div class="section-title"><i class="ti ti-calendar-stats"></i> Calendar Ani Agricoli</div>
 
-  <!-- Rotatia Culturilor -->
+  <!-- Rotatia Culturilor (Recomandari, Istoric & Adaugare) -->
   <div class="card" style="margin-bottom:16px">
-    <div style="font-weight:700;font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px">
-      <i class="ti ti-rotate" style="color:var(--wheat)"></i> Rotatia Culturilor — Recomandari
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+      <div style="font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px">
+        <i class="ti ti-rotate" style="color:var(--wheat)"></i> Rotația Culturilor — Recomandări &amp; Istoric
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="const f=document.getElementById('rot-form-wrap');f.style.display=f.style.display==='none'?'block':'none'" style="width:auto">
+        <i class="ti ti-plus"></i> Adaugă istoric cultură
+      </button>
     </div>
-    <div id="cal-rotatii-alerte">
+
+    <div id="rot-form-wrap" style="display:none;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:12px;padding:14px;margin-bottom:14px">
+      <div class="form-row">
+        <div><label>Parcelă</label><select id="rot-parcela"><option value="">Selectează...</option></select></div>
+        <div><label>Sezon (ex: 2024-2025 sau 2024)</label><input type="text" id="rot-sezon" placeholder="ex: 2024-2025"></div>
+        <div><label>Cultură</label>
+          <select id="rot-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="salveazaRotatie()" style="width:auto"><i class="ti ti-plus"></i> Salvează în rotație</button>
+    </div>
+
+    <div id="cal-rotatii-alerte" style="margin-bottom:14px">
       <div style="color:var(--gray-400);font-size:13px;text-align:center;padding:16px">Se incarca...</div>
+    </div>
+
+    <div style="border-top:1px solid var(--gray-200);padding-top:14px">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--gray-400);margin-bottom:10px">Istoric culturi per parcelă</div>
+      <div id="rot-tabel"><div style="color:var(--gray-400);font-size:13px;text-align:center;padding:12px">Nicio înregistrare de rotație.</div></div>
     </div>
   </div>
 
@@ -523,7 +532,8 @@ if (L.Draw) {
               <input type="hidden" id="rec-id-edit">
               <div class="form-row">
                 <div><label>Parcelă</label><select id="rec-parcela" onchange="autocompletezaSuprafataRecolta()"><option value="">Selectează parcela</option></select></div>
-<select id="rec-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select>              </div>
+                <div><label>Cultură</label><select id="rec-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select></div>
+              </div>
               <div class="form-row">
                 <div><label>Sezon (ex: 2024)</label><input type="text" id="rec-sezon" placeholder="2024"></div>
                 <div><label>Data recoltei</label><input type="date" id="rec-data"></div>
@@ -569,40 +579,6 @@ if (L.Draw) {
           </div>
         </div>
 
-        <!-- ====== ROTAȚIE CULTURI ====== -->
-        <div class="tab" id="tab-rotatie">
-          <div class="section-title"><i class="ti ti-arrows-shuffle"></i> Rotație Culturi</div>
-          <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#e6f4e6,#e8f2fc);border:1px solid rgba(46,139,46,0.2)">
-            <div style="display:flex;gap:12px;align-items:flex-start">
-              <i class="ti ti-info-circle" style="color:var(--ai-green);font-size:22px;flex-shrink:0;margin-top:2px"></i>
-              <div>
-                <div style="font-weight:700;font-size:14px;color:var(--ai-green-dark);margin-bottom:4px">De ce contează rotația culturilor?</div>
-                <div style="font-size:13px;color:var(--soil);line-height:1.6">Rotația corectă previne acumularea bolilor și dăunătorilor specifici, îmbunătățește structura solului și reduce necesarul de fertilizanți cu până la 30%. Aplicația monitorizează ce ai cultivat pe fiecare parcelă și te avertizează când există risc de monocultură.</div>
-              </div>
-            </div>
-          </div>
-          <div class="grid2" style="margin-bottom:16px">
-            <div class="card">
-              <div style="font-weight:700;font-size:15px;margin-bottom:14px">Adaugă înregistrare manuală</div>
-              <div class="form-row">
-                <div><label>Parcelă</label><select id="rot-parcela"><option value="">Selectează...</option></select></div>
-                <div><label>Sezon</label><input type="text" id="rot-sezon" placeholder="ex: 2023"></div>
-              </div>
-              <div class="form-group"><label>Cultură</label>
-<select id="rot-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select>              </div>
-              <button class="btn btn-primary" onclick="salveazaRotatie()"><i class="ti ti-plus"></i> Adaugă</button>
-            </div>
-            <div class="card">
-              <div style="font-weight:700;font-size:15px;margin-bottom:14px">Avertizări rotație</div>
-              <div id="rot-avertizari"><div style="color:var(--gray-400);font-size:13px;text-align:center;padding:20px">Adaugă date pentru a vedea avertizări.</div></div>
-            </div>
-          </div>
-          <div class="card">
-            <div style="font-weight:700;font-size:15px;margin-bottom:16px">Istoric rotație per parcelă</div>
-            <div id="rot-tabel"><div style="color:var(--gray-400);font-size:13px;text-align:center;padding:24px">Nicio înregistrare de rotație.</div></div>
-          </div>
-        </div>
-
         <!-- ====== FITOSANITAR ====== -->
         <div class="tab" id="tab-fitosanitar">
           <div class="section-title"><i class="ti ti-flask"></i> Registru Fitosanitar</div>
@@ -614,10 +590,15 @@ if (L.Draw) {
           </div>
           <div class="grid2">
             <div class="card">
-              <div style="font-weight:700;font-size:15px;margin-bottom:14px">Înregistrează tratament</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px">
+                <div id="fito-form-title" style="font-weight:700;font-size:15px">Înregistrează tratament</div>
+                <button type="button" id="fito-cancel-btn" class="btn btn-ghost btn-sm" onclick="resetFormFitosanitar()" style="display:none;width:auto"><i class="ti ti-x"></i> Anulează</button>
+              </div>
+              <input type="hidden" id="fito-id-edit">
               <div class="form-row">
                 <div><label>Parcelă</label><select id="fito-parcela"><option value="">Selectează...</option></select></div>
-<select id="fito-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select>              </div>
+                <div><label>Cultură</label><select id="fito-cultura"><option>Porumb</option><option>Grau</option><option>Floarea-soarelui</option><option>Rapita</option><option>Orz</option><option>Orzoaica</option><option>Soia</option><option>Sfecla de zahar</option><option>Cartofi</option><option>Mazare</option><option>Fasole</option><option>Lucerna</option><option>Triticale</option><option>Secara</option><option>In pentru ulei</option><option>Coriandru</option><option>Mustar</option><option>Altele</option></select></div>
+              </div>
               <div class="form-row">
                 <div><label>Data aplicării</label><input type="date" id="fito-data"></div>
                 <div><label>Tip tratament</label>
@@ -961,8 +942,7 @@ if (L.Draw) {
   <button class="btn btn-primary btn-sm" onclick="printContabilitate()" style="width:auto"><i class="ti ti-printer"></i> Printează / PDF</button>
 <button class="btn btn-secondary btn-sm" onclick="exportaExcel()" style="width:auto"><i class="ti ti-file-spreadsheet"></i> Export Excel</button>
 </div>
-</div>
-<div style="overflow-x:auto">
+<div style="overflow-x:auto;margin-top:14px">
               <table><thead><tr>
                   <th style="cursor:pointer" onclick="sorteazaCheltuieli('data')">Data <span id="sort-data">↕</span></th>
   <th>Categorie</th>
@@ -1091,8 +1071,6 @@ if (L.Draw) {
   </div><!-- /app-shell -->
 </div><!-- /screen-app -->
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="app.js"></script>
 <!-- MODAL ABONAMENT -->
 <div id="modal-abonament" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(8px);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:var(--white);border-radius:20px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 24px 64px rgba(0,0,0,0.3)">
@@ -1116,22 +1094,23 @@ if (L.Draw) {
     </div>
   </div>
 </div>
-  <!-- MODAL HARTĂ EDITARE -->
-  <div id="map-modal" class="map-modal-overlay" style="display:none">
-    <div class="map-modal-content">
-      <div class="map-modal-header">
-        <h3><i class="ti ti-map-pin"></i> Conturează Parcela pe Hartă</h3>
-        <button class="map-modal-close" onclick="inchideModalHarta()">&times;</button>
-      </div>
-      <div id="map" style="width:100%;height:460px;"></div>
-      <div class="map-modal-footer">
-        <div style="font-size:12px;color:var(--gray-600)"><b>Instructiuni:</b> Click <i class="ti ti-pentagon"></i> din stânga → adaugă puncte → dublu-click pentru a închide.</div>
-        <button class="btn btn-primary btn-sm" onclick="inchideModalHarta()" style="width:auto;padding:9px 18px"><i class="ti ti-check"></i> Confirmă</button>
-      </div>
+
+<!-- MODAL HARTĂ EDITARE -->
+<div id="map-modal" class="map-modal-overlay" style="display:none">
+  <div class="map-modal-content">
+    <div class="map-modal-header">
+      <h3><i class="ti ti-map-pin"></i> Conturează Parcela pe Hartă</h3>
+      <button class="map-modal-close" onclick="inchideModalHarta()">&times;</button>
+    </div>
+    <div id="map" style="width:100%;height:460px;"></div>
+    <div class="map-modal-footer">
+      <div style="font-size:12px;color:var(--gray-600)"><b>Instructiuni:</b> Click <i class="ti ti-pentagon"></i> din stânga → adaugă puncte → dublu-click pentru a închide.</div>
+      <button class="btn btn-primary btn-sm" onclick="inchideModalHarta()" style="width:auto;padding:9px 18px"><i class="ti ti-check"></i> Confirmă</button>
     </div>
   </div>
 </div>
-  FeedBACK
+
+<!-- MODAL FEEDBACK -->
 <div id="modal-feedback" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:var(--white);border-radius:20px;width:100%;max-width:460px;box-shadow:0 24px 64px rgba(0,0,0,0.3)">
     <div style="padding:20px 24px;border-bottom:1px solid var(--gray-200);display:flex;justify-content:space-between;align-items:center">
@@ -1152,5 +1131,25 @@ if (L.Draw) {
     </div>
   </div>
 </div>
+
+<!-- MODAL GRAFIC NDVI & METEO -->
+<div id="modal-grafic" class="modal-grafic-overlay" onclick="if(event.target===this)inchideModalGrafic()">
+  <div class="modal-grafic-card">
+    <div class="modal-header">
+      <div>
+        <h3 id="grafic-ndvi-title">Evoluție NDVI &amp; Precipitații pe Sezon</h3>
+        <div id="grafic-ndvi-status" style="font-size:12.5px;color:var(--gray-500);margin-top:4px"></div>
+      </div>
+      <button type="button" onclick="inchideModalGrafic()">✕</button>
+    </div>
+    <div class="modal-body">
+      <canvas id="chartNDVI"></canvas>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>
+

@@ -3,26 +3,50 @@
 //  Cache offline pentru functionalitate fara internet
 // ============================================================
 
-const CACHE_NAME = 'aigriculture-v2.1';
-const CACHE_STATIC = 'aigriculture-static-v2.1';
+const CACHE_NAME = 'aigriculture-v3.1';
+const CACHE_STATIC = 'aigriculture-static-v3.1';
 
 // Fisierele care se cacheaza la instalare
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/landing.html',
   '/style.css',
-  '/app.js',
   '/manifest.json',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
-  // Fonturi Google
+  // Module JS
+  '/js/main.js',
+  '/js/config.js',
+  '/js/state.js',
+  '/js/utils/dom.js',
+  '/js/utils/format.js',
+  '/js/utils/offline.js',
+  '/js/utils/pagination.js',
+  '/js/modules/accounting.js',
+  '/js/modules/assistant.js',
+  '/js/modules/auth.js',
+  '/js/modules/calendar.js',
+  '/js/modules/dashboard.js',
+  '/js/modules/feedback.js',
+  '/js/modules/harvests.js',
+  '/js/modules/machinery.js',
+  '/js/modules/meteoTab.js',
+  '/js/modules/news.js',
+  '/js/modules/notes.js',
+  '/js/modules/operations.js',
+  '/js/modules/parcelMap.js',
+  '/js/modules/parcels.js',
+  '/js/modules/phytosanitary.js',
+  '/js/modules/profitability.js',
+  '/js/modules/rotation.js',
+  '/js/modules/sidebar.js',
+  '/js/modules/stripe.js',
+  // Resurse externe
   'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Lora:wght@500;600&display=swap',
-  // Tabler Icons
   'https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css',
-  // Leaflet
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  // Chart.js
   'https://cdn.jsdelivr.net/npm/chart.js'
 ];
 
@@ -35,7 +59,6 @@ self.addEventListener('install', event => {
     caches.open(CACHE_STATIC)
       .then(cache => {
         console.log('[SW] Cacheare fisiere statice...');
-        // Cacham ce putem, ignoram erorile pentru resurse externe
         return Promise.allSettled(
           STATIC_ASSETS.map(url =>
             cache.add(url).catch(err => console.warn('[SW] Nu s-a putut cacha:', url, err))
@@ -77,7 +100,12 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // Nu interceptam cererile Supabase, Groq, meteo — necesita internet
+  // Nu interceptam endpoint-urile interne /api/* (Groq, Copernicus, Stripe, Meteo)
+  if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
+    return;
+  }
+
+  // Nu interceptam cererile externe API — necesita internet
   const apiDomains = [
     'supabase.co',
     'api.groq.com',
@@ -85,11 +113,12 @@ self.addEventListener('fetch', event => {
     'geocoding-api.open-meteo.com',
     'api.rss2json.com',
     'nominatim.openstreetmap.org',
-    'www.alphavantage.co'
+    'js.stripe.com',
+    'api.stripe.com'
   ];
 
   if (apiDomains.some(domain => url.hostname.includes(domain))) {
-    return; // Lasam browserul sa se ocupe de API calls
+    return;
   }
 
   // Pentru tile-urile hartii Google — nu cacham (prea mari)
@@ -101,7 +130,6 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(event.request)
       .then(response => {
-        // Daca am primit raspuns valid, il punem in cache
         if (response && response.status === 200 && event.request.method === 'GET') {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then(cache => {
@@ -111,13 +139,11 @@ self.addEventListener('fetch', event => {
         return response;
       })
       .catch(() => {
-        // Offline — incercam din cache
         return caches.match(event.request).then(cached => {
           if (cached) {
             console.log('[SW] Servit din cache:', event.request.url);
             return cached;
           }
-          // Daca nu e nici in cache si e o pagina HTML, servim index.html
           if (event.request.destination === 'document') {
             return caches.match('/index.html');
           }

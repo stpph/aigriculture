@@ -1,6 +1,8 @@
-// api/meteo.js
-
 export default async function handler(req, res) {
+  if (req.method !== 'GET') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
   try {
     const { lat, lng, startDate, endDate } = req.query;
 
@@ -8,18 +10,27 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'Lipsește lat, lng, startDate sau endDate.' });
     }
 
-    // Interogăm API-ul gratuit Open-Meteo Archive
-    const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lng}&start_date=${startDate}&end_date=${endDate}&daily=precipitation_sum&timezone=auto`;
+    const latNum = Number(lat);
+    const lngNum = Number(lng);
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) {
+      return res.status(400).json({ error: 'Coordonate invalide.' });
+    }
+    if (Number.isNaN(new Date(startDate).getTime()) || Number.isNaN(new Date(endDate).getTime())) {
+      return res.status(400).json({ error: 'Interval de date invalid.' });
+    }
+
+    const url = `https://archive-api.open-meteo.com/v1/archive?latitude=${encodeURIComponent(latNum)}&longitude=${encodeURIComponent(lngNum)}&start_date=${encodeURIComponent(startDate)}&end_date=${encodeURIComponent(endDate)}&daily=precipitation_sum&timezone=auto`;
 
     const r = await fetch(url);
     if (!r.ok) throw new Error('Eroare la preluarea datelor meteo.');
 
     const data = await r.json();
+    const times = data?.daily?.time || [];
+    const precip = data?.daily?.precipitation_sum || [];
 
-    // Returnăm un array de obiecte: { data: 'YYYY-MM-DD', precipitatii: mm }
-    const rezultate = data.daily.time.map((d, index) => ({
+    const rezultate = times.map((d, index) => ({
       data: d,
-      precipitatii: data.daily.precipitation_sum[index] || 0
+      precipitatii: precip[index] || 0
     }));
 
     return res.status(200).json(rezultate);
